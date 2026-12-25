@@ -5,7 +5,6 @@ workflows:
   ci:
     summary: Typecheck on every push / PR
     steps:
-    - activate-ssh-key@4: {}
     - git-clone@8: {}
     - script@1:
         title: Install and typecheck
@@ -19,7 +18,6 @@ workflows:
   eas-build:
     summary: Trigger EAS cloud builds (store profile). Needs secret EXPO_TOKEN.
     steps:
-    - activate-ssh-key@4: {}
     - git-clone@8: {}
     - script@1:
         title: Typecheck then EAS build
