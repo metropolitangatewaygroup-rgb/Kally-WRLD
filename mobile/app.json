@@ -42,6 +42,7 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "owner": "lilcky-studio-limited"
   }
 }
