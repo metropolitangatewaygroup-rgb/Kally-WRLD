@@ -38,7 +38,10 @@
     "extra": {
       "apiUrl": "https://kally.world",
       "revenueCatIosKey": "",
-      "revenueCatAndroidKey": ""
+      "revenueCatAndroidKey": "",
+      "eas": {
+        "projectId": "a80c4b9f-c85f-41d6-8e2f-d95faa6b7a35"
+      }
     },
     "runtimeVersion": {
       "policy": "appVersion"
