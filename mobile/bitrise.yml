@@ -1,0 +1,36 @@
+format_version: "17"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: react-native
+workflows:
+  ci:
+    summary: Typecheck on every push / PR
+    steps:
+    - activate-ssh-key@4: {}
+    - git-clone@8: {}
+    - script@1:
+        title: Install and typecheck
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+            npm ci --legacy-peer-deps
+            npm run typecheck
+  eas-build:
+    summary: Trigger EAS cloud builds (store profile). Needs secret EXPO_TOKEN.
+    steps:
+    - activate-ssh-key@4: {}
+    - git-clone@8: {}
+    - script@1:
+        title: Typecheck then EAS build
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euxo pipefail
+            npm ci --legacy-peer-deps
+            npm run typecheck
+            npx eas-cli build --platform all --profile "${EAS_PROFILE:-preview}" --non-interactive --no-wait
+trigger_map:
+- push_branch: main
+  workflow: ci
+- pull_request_source_branch: "*"
+  workflow: ci
