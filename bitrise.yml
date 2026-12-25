@@ -13,6 +13,7 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -euxo pipefail
+            cd mobile
             npm ci --legacy-peer-deps
             npm run typecheck
   eas-build:
@@ -26,6 +27,7 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -euxo pipefail
+            cd mobile
             npm ci --legacy-peer-deps
             npm run typecheck
             npx eas-cli build --platform all --profile "${EAS_PROFILE:-preview}" --non-interactive --no-wait
