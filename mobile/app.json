@@ -16,7 +16,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#101113",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -33,7 +33,20 @@
       "expo-router",
       "expo-secure-store",
       "expo-dev-client",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 170,
+          "resizeMode": "contain",
+          "backgroundColor": "#101113",
+          "dark": {
+            "backgroundColor": "#101113",
+            "image": "./assets/splash-icon.png"
+          }
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "https://kally.world",
@@ -46,6 +59,7 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
+    "backgroundColor": "#101113",
     "owner": "lilcky-studio-limited"
   }
 }
