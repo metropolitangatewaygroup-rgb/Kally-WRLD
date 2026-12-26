@@ -3,7 +3,7 @@ import { ScrollView, Switch, Text, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { get, patch, post, put } from '../lib/api'
 import { useSession } from '../lib/session'
-import { Button, Card, ErrorText, H1, Input, Muted, Screen, colors } from '../components/ui'
+import { Button, Card, CardTitle, ErrorText, H1, Input, Muted, Screen, colors } from '../components/ui'
 
 export default function Profile() {
   const { user, refresh, signOut } = useSession()
@@ -17,7 +17,7 @@ export default function Profile() {
       <Input placeholder="Display name" value={name} onChangeText={setName} autoCapitalize="words" />
       <Input placeholder="Bio" value={bio} onChangeText={setBio} multiline style={{ minHeight: 70 }} />
       <Button title="Save profile" onPress={() => void run('p', async () => { await patch('/api/profile', { display_name: name, bio }); await refresh(); setNote('Saved.') })} busy={busy === 'p'} /></Card>
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Change password</Text>
+    <Card><CardTitle icon="lock-closed-outline">Change password</CardTitle>
       <Input placeholder="Current password" value={cur} onChangeText={setCur} secureTextEntry /><Input placeholder="New password" value={nw} onChangeText={setNw} secureTextEntry />
       <Button title="Change password" onPress={() => void run('pw', async () => { await post('/api/auth/password/change', { current_password: cur, new_password: nw }); setCur(''); setNw(''); setNote('Password changed. Sign in again on your other devices.'); await refresh() })} busy={busy === 'pw'} disabled={!cur || !nw} />
       <Button title="Sign out of all devices" kind="ghost" onPress={() => void run('all', async () => { await post('/api/auth/logout-all'); await signOut() })} /></Card>

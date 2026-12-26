@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Animated, Easing, Image, ImageBackground, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import * as Haptics from 'expo-haptics'
@@ -59,15 +59,29 @@ export function AuthHero({ tagline = 'YOUR MUSIC. YOUR WORLD.' }: { tagline?: st
   </View>
 }
 
-export function Button({ title, onPress, busy, disabled, kind = 'primary' }: { title: string; onPress: () => void; busy?: boolean; disabled?: boolean; kind?: 'primary' | 'ghost' }) {
-  const off = disabled || busy
+type IconName = keyof typeof Ionicons.glyphMap
+const BTN_ICONS: [RegExp, IconName][] = [[/sign out|log ?out/i, 'log-out-outline'], [/sign in|log ?in/i, 'log-in-outline'], [/pay|submit|convert|withdraw|payout/i, 'flash-outline'], [/save|confirm|set new|change password/i, 'checkmark-circle-outline'], [/delete|remove/i, 'trash-outline'], [/upload|replace|add track|artwork/i, 'cloud-upload-outline'], [/new |create|add /i, 'add-circle-outline'], [/share/i, 'share-outline'], [/send|reply/i, 'send-outline'], [/verify/i, 'shield-checkmark-outline'], [/restore/i, 'refresh-outline'], [/open/i, 'open-outline'], [/manage|bank/i, 'business-outline'], [/more kc|get more|buy/i, 'wallet-outline'], [/back/i, 'arrow-back-outline']]
+export function Button({ title, onPress, busy, disabled, kind = 'primary', icon }: { title: string; onPress: () => void; busy?: boolean; disabled?: boolean; kind?: 'primary' | 'ghost'; icon?: IconName | false }) {
+  const off = disabled || busy, name = icon === false ? null : icon ?? BTN_ICONS.find(([re]) => re.test(title))?.[1] ?? null
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off}
     onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined); onPress() }}
     style={({ pressed }) => [s.btn, kind === 'ghost' ? s.btnGhost : s.btnPrimary, pressed && { transform: [{ scale: 0.98 }], opacity: 0.9 }, disabled && !busy && { opacity: 0.45 }]}>
-    {busy ? <KWLoader size={20} /> : <Text style={s.btnText}>{title}</Text>}
+    {busy ? <KWLoader size={20} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{name ? <Ionicons name={name} size={18} color="#fff" /> : null}<Text style={s.btnText}>{title}</Text></View>}
   </Pressable>
 }
-export const Input = (p: TextInputProps) => <TextInput placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false} selectionColor={colors.red} {...p} style={[s.input, p.editable === false && { opacity: 0.55 }, p.style]} />
+const INPUT_ICONS: [RegExp, IconName][] = [[/e-?mail/i, 'mail-outline'], [/password/i, 'lock-closed-outline'], [/username|user name|display name|name/i, 'person-outline'], [/code/i, 'keypad-outline'], [/search/i, 'search-outline'], [/amount|usd|kc to/i, 'cash-outline'], [/account number/i, 'card-outline'], [/subject|message|reply|help|bio/i, 'chatbubble-outline'], [/title|genre|language|label|artist/i, 'musical-notes-outline'], [/date/i, 'calendar-outline']]
+export function Input({ icon, ...p }: TextInputProps & { icon?: IconName | false }) {
+  const [hide, setHide] = useState(true), secure = !!p.secureTextEntry
+  const name = icon === false ? null : icon ?? INPUT_ICONS.find(([re]) => re.test(p.placeholder ?? ''))?.[1] ?? null
+  return <View style={[s.inputWrap, p.multiline && { alignItems: 'flex-start' }, p.editable === false && { opacity: 0.55 }]}>
+    {name ? <Ionicons name={name} size={19} color={colors.muted} style={{ marginRight: 10, marginTop: p.multiline ? 2 : 0 }} /> : null}
+    <TextInput placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false} selectionColor={colors.red} {...p} secureTextEntry={secure && hide} style={[s.inputField, p.style]} />
+    {secure ? <Pressable onPress={() => setHide(!hide)} hitSlop={12} accessibilityLabel={hide ? 'Show password' : 'Hide password'}><Ionicons name={hide ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.muted} /></Pressable> : null}
+  </View>
+}
+// Card heading with a round icon, and an empty-state block.
+export const CardTitle = ({ icon, children }: { icon: IconName; children: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 }}><View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card2, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={17} color={colors.red} /></View><Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{children}</Text></View>
+export const Empty = ({ icon = 'sparkles-outline', children }: { icon?: IconName; children: string }) => <View style={{ alignItems: 'center', paddingVertical: 26, gap: 10 }}><View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }}><Ionicons name={icon} size={26} color={colors.muted} /></View><Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center', maxWidth: 260, lineHeight: 20 }}>{children}</Text></View>
 export const Chip = ({ text, tone = 'muted' }: { text: string; tone?: 'muted' | 'green' | 'amber' | 'red' }) => <Text style={[s.chip, { color: colors[tone], borderColor: colors[tone] }]}>{text.toUpperCase()}</Text>
 export const ErrorText = ({ children }: { children?: string | null }) => children ? <View style={s.err}><Text style={{ color: '#ff8a86', fontSize: 14 }}>{children}</Text></View> : null
 
@@ -82,7 +96,8 @@ const s = StyleSheet.create({
   btn: { borderRadius: 99, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
   btnPrimary: { backgroundColor: colors.red }, btnGhost: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 15, letterSpacing: 0.3 },
-  input: { backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1, borderRadius: 16, color: colors.text, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, marginBottom: 10 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, marginBottom: 10 },
+  inputField: { flex: 1, color: colors.text, paddingVertical: 13, fontSize: 16 },
   chip: { fontSize: 10, fontWeight: '700', letterSpacing: 1, borderWidth: 1, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start', overflow: 'hidden' },
   err: { backgroundColor: 'rgba(229,35,30,0.12)', borderColor: 'rgba(229,35,30,0.4)', borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 10 },
 })

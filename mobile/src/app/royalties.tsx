@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { get, post, day, money } from '../lib/api'
-import { Button, Card, Center, Chip, Divider, ErrorText, Group, H1, Hero, Input, Label, Muted, Row, Screen, Section, colors } from '../components/ui'
+import { Button, Card, CardTitle, Center, Chip, Divider, Empty, ErrorText, Group, H1, Hero, Input, Label, Muted, Row, Screen, Section, colors } from '../components/ui'
 
 const newKey = () => `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 export default function Royalties() {
@@ -33,17 +33,17 @@ export default function Royalties() {
     <ErrorText>{err}</ErrorText>{note ? <Muted>{note}</Muted> : null}
     <Hero><Label>Available balance</Label><Text style={{ color: '#fff', fontSize: 46, fontWeight: '800', letterSpacing: -1 }}>{money(s.balance_cents, 'USD')}</Text>
       {s.fx_rate ? <Muted>≈ {money(s.ngn_kobo, 'NGN')} at ₦{s.fx_rate}/$ · as of {day(s.fx_effective_at)}</Muted> : <Muted>Payouts open once an exchange rate is set.</Muted>}</Hero>
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Withdraw to bank</Text>
+    <Card><CardTitle icon="arrow-up-circle-outline">Withdraw to bank</CardTitle>
       {banks.filter((b) => b.verified).length === 0 ? <Muted>Add a bank account first.</Muted> : banks.filter((b) => b.verified).map((b) => <Button key={b.id} title={`${b.bank_name} ····${b.account_last4 ?? String(b.account_number ?? '').slice(-4)}${bankId === b.id ? '  ✓' : ''}`} kind="ghost" onPress={() => setBankId(b.id)} />)}
       <Button title="Manage bank accounts" kind="ghost" onPress={() => router.push('/bank')} />
       <Input placeholder="Amount (USD)" value={amt} onChangeText={setAmt} keyboardType="decimal-pad" />
       <Button title="Request payout" onPress={() => void withdraw()} busy={busy === 'po'} disabled={!amt || !bankId} /></Card>
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Convert royalties to KC</Text><Muted>Whole KC only, at the current rate. KC bought this way never expires.</Muted>
+    <Card><CardTitle icon="swap-horizontal-outline">Convert royalties to KC</CardTitle><Muted>Whole KC only, at the current rate. KC bought this way never expires.</Muted>
       <Input placeholder="KC to convert" value={kc} onChangeText={setKc} keyboardType="number-pad" />
       <Button title="Convert" onPress={() => void convert()} busy={busy === 'kc'} disabled={!kc} /></Card>
     <Section>Payouts</Section>
-    {payouts.length === 0 ? <Muted>No payouts yet.</Muted> : <Group>{payouts.map((p, i) => <View key={p.id}>{i > 0 && <Divider />}<Row icon="arrow-up-circle-outline" title={money(p.amount_cents, 'USD')} sub={`${p.bank_name} ····${p.account_last4} · ${day(p.created_at)}${p.note ? ` · ${p.note}` : ''}`} right={<Chip text={p.status} tone={p.status === 'paid' ? 'green' : p.status === 'rejected' ? 'red' : 'amber'} />} /></View>)}</Group>}
+    {payouts.length === 0 ? <Empty icon="cash-outline">No payouts yet.</Empty> : <Group>{payouts.map((p, i) => <View key={p.id}>{i > 0 && <Divider />}<Row icon="arrow-up-circle-outline" title={money(p.amount_cents, 'USD')} sub={`${p.bank_name} ····${p.account_last4} · ${day(p.created_at)}${p.note ? ` · ${p.note}` : ''}`} right={<Chip text={p.status} tone={p.status === 'paid' ? 'green' : p.status === 'rejected' ? 'red' : 'amber'} />} /></View>)}</Group>}
     <Section>Recent activity</Section>
-    {ledger.length === 0 ? <Muted>No royalty activity yet.</Muted> : <Group>{ledger.map((l, i) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.amount_cents >= 0 ? 'musical-notes-outline' : 'remove-circle-outline'} title={`${l.kind}${l.store ? ` · ${l.store}` : ''}`} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.amount_cents >= 0 ? colors.green : colors.text, fontWeight: '800' }}>{money(l.amount_cents, 'USD')}</Text>} /></View>)}</Group>}
+    {ledger.length === 0 ? <Empty icon="musical-notes-outline">No royalty activity yet.</Empty> : <Group>{ledger.map((l, i) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.amount_cents >= 0 ? 'musical-notes-outline' : 'remove-circle-outline'} title={`${l.kind}${l.store ? ` · ${l.store}` : ''}`} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.amount_cents >= 0 ? colors.green : colors.text, fontWeight: '800' }}>{money(l.amount_cents, 'USD')}</Text>} /></View>)}</Group>}
   </ScrollView></Screen>
 }

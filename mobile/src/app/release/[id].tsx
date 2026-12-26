@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { get, post, patch, put, del, day } from '../../lib/api'
 import { pick, uploadRelease } from '../../lib/upload'
 import { useSession } from '../../lib/session'
-import { Button, Card, Center, Chip, Cover, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
+import { Button, Card, CardTitle, Center, Chip, Cover, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
 
 const RIGHTS_VERSION = 'release-rights-v1' // must equal lib/rights-consent.ts on the server
 const RIGHTS_TEXT = 'I confirm that I own or control the rights to this release, including the sound recording, compositions, artwork, and necessary contributor permissions, and that I authorize its distribution through the stores I select.'
@@ -55,10 +55,10 @@ export default function ReleaseScreen() {
 
   return <Screen pad={false}><ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.red} />}>
     <View style={{ alignItems: 'center', marginBottom: 16 }}><Cover uri={r.artwork_url} size={220} radius={20} /><Text style={{ color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.6, marginTop: 16, textAlign: 'center' }}>{r.title}</Text><Muted>{(r.primary_artists ?? []).join(', ')}</Muted></View><View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}><Chip text={String(r.status).replace('_', ' ')} tone={r.status === 'needs_changes' ? 'red' : r.status === 'live' ? 'green' : 'amber'} /><Chip text={String(r.type).toUpperCase()} /></View>
-    {r.staff_note ? <Card><Text style={{ color: colors.amber, fontWeight: '600' }}>Note from review</Text><Muted>{r.staff_note}</Muted></Card> : null}
+    {r.staff_note ? <Card><CardTitle icon="alert-circle-outline">Note from review</CardTitle><Muted>{r.staff_note}</Muted></Card> : null}
     <ErrorText>{err}</ErrorText>{note ? <Muted>{note}</Muted> : null}
 
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Details</Text>
+    <Card><CardTitle icon="document-text-outline">Details</CardTitle>
       <Label>Title</Label><Input value={f.title} onChangeText={(v) => setF({ ...f, title: v })} editable={editable} autoCapitalize="words" />
       <Label>Primary artists (comma separated)</Label><Input value={f.primary} onChangeText={(v) => setF({ ...f, primary: v })} editable={editable} />
       <Label>Featured artists</Label><Input value={f.featured} onChangeText={(v) => setF({ ...f, featured: v })} editable={editable} />
@@ -71,28 +71,28 @@ export default function ReleaseScreen() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 8 }}><Text style={{ color: colors.text }}>Explicit content</Text><Switch value={f.explicit} onValueChange={(v) => setF({ ...f, explicit: v })} disabled={!editable} /></View>
       {editable ? <Button title="Save details" onPress={() => void saveDetails()} busy={busy === 'details'} /> : null}</Card>
 
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Artwork</Text><Muted>{r.artwork_name ? `${r.artwork_name}${r.artwork_valid ? ' · verified' : ' · not verified'}` : 'JPG or PNG, 3000 × 3000.'}</Muted>
+    <Card><CardTitle icon="image-outline">Artwork</CardTitle><Muted>{r.artwork_name ? `${r.artwork_name}${r.artwork_valid ? ' · verified' : ' · not verified'}` : 'JPG or PNG, 3000 × 3000.'}</Muted>
       {editable ? <Button title={r.artwork_name ? 'Replace artwork' : 'Upload artwork'} kind="ghost" onPress={() => void setArtwork()} busy={busy === 'art'} /> : null}</Card>
 
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Tracks ({r.tracks.length})</Text>
+    <Card><CardTitle icon="musical-notes-outline">{`Tracks (${r.tracks.length})`}</CardTitle>
       {r.tracks.length === 0 ? <Muted>WAV or FLAC files only.</Muted> : null}
       {r.tracks.map((t: any) => <TrackRow key={t.id} t={t} editable={editable} onChanged={load} onError={setErr} />)}
       {editable ? <Button title="Add track (WAV / FLAC)" kind="ghost" onPress={() => void addTrack()} busy={busy === 'track'} /> : null}</Card>
 
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Stores</Text>
+    <Card><CardTitle icon="storefront-outline">Stores</CardTitle>
       {stores.map((s) => <View key={s.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 }}><Text style={{ color: colors.text }}>{s.name}</Text><Switch value={sel.has(s.id)} disabled={!editable} onValueChange={(v) => { const n = new Set(sel); if (v) n.add(s.id); else n.delete(s.id); setSel(n) }} /></View>)}
       {editable ? <Button title="Save stores" kind="ghost" onPress={() => void saveStores()} busy={busy === 'stores'} /> : null}</Card>
 
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Rights</Text><Muted>{RIGHTS_TEXT}</Muted>
+    <Card><CardTitle icon="shield-checkmark-outline">Rights</CardTitle><Muted>{RIGHTS_TEXT}</Muted>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}><Text style={{ color: colors.text }}>I confirm</Text><Switch value={!!r.rights_accepted} disabled={!editable || busy === 'rights'} onValueChange={(v) => void setRights(v)} /></View></Card>
 
-    {editable ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Submit</Text>
+    {editable ? <Card><CardTitle icon="rocket-outline">Submit</CardTitle>
       <Muted>{cost} track{cost === 1 ? '' : 's'} = {cost} KC. Your balance: {balance} KC.</Muted>
       {short ? <Button title="Get more KC" kind="ghost" onPress={() => router.push('/(tabs)/wallet')} /> : null}
       <Button title={`Pay ${cost} KC & submit`} onPress={() => void submit()} busy={busy === 'submit'} disabled={cost === 0 || short} />
       <Text style={{ height: 8 }} /><Button title="Delete draft" kind="ghost" onPress={remove} /></Card> : <Card><Muted>{r.submitted_at ? `Submitted ${day(r.submitted_at)}.` : ''} This release can't be edited in its current status.</Muted></Card>}
 
-    {r.events?.length ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Activity</Text>{r.events.slice(0, 15).map((e: any) => <Muted key={e.id}>{day(e.created_at)} · {e.note || e.kind}</Muted>)}</Card> : null}
+    {r.events?.length ? <Card><CardTitle icon="time-outline">Activity</CardTitle>{r.events.slice(0, 15).map((e: any) => <Muted key={e.id}>{day(e.created_at)} · {e.note || e.kind}</Muted>)}</Card> : null}
   </ScrollView></Screen>
 }
 

@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import { get, day } from '../../lib/api'
 import { iapLogin, loadOffers, buy, restore, type Offer } from '../../lib/iap'
 import { useSession } from '../../lib/session'
-import { Center, Button, Card, Chip, Divider, ErrorText, Group, Hero, Label, Muted, Row, Screen, Section, colors } from '../../components/ui'
+import { Button, Card, CardTitle, Center, Chip, Divider, Empty, ErrorText, Group, Hero, Label, Muted, Row, Screen, Section, colors } from '../../components/ui'
 
 const REASON: Record<string, string> = { purchase: 'Bought KC', membership_grant: 'Membership KC', spend: 'Release submitted', refund: 'Refund', royalty_conversion: 'Royalties converted', promo: 'Added by Kally', adjustment: 'Adjustment', expiry: 'Expired' }
 
@@ -33,13 +33,13 @@ export default function Wallet() {
     <ErrorText>{err}</ErrorText>
     {w.lots.length ? <><Section>Your KC</Section><Group>{w.lots.map((l: any, i: number) => <View key={l.id}>{i > 0 && <Divider />}<Row icon="layers-outline" title={`${l.remaining} KC`} sub={`${l.source === 'membership' ? 'Membership' : l.source === 'purchase' ? 'Purchased' : l.source} · ${l.expires_at ? `expires ${day(l.expires_at)}` : 'never expires'}`} /></View>)}</Group></> : null}
     {note ? <Muted>{note}</Muted> : null}
-    {packs.length + plans.length === 0 ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Add KC</Text><Muted>Purchases are not available in the app yet.</Muted></Card> : <>
-      {packs.length ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Add KC</Text>
+    {packs.length + plans.length === 0 ? <Card><CardTitle icon="add-circle-outline">Add KC</CardTitle><Muted>Purchases are not available in the app yet.</Muted></Card> : <>
+      {packs.length ? <Card><CardTitle icon="add-circle-outline">Add KC</CardTitle>
         {packs.map((o) => <Button key={o.product_id} title={`${o.kc_qty} KC · ${o.store.priceString}`} onPress={() => void purchase(o)} disabled={!!busy} />)}</Card> : null}
-      {plans.length ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Membership</Text><Muted>Includes KC, the Kally assistant and the dashboard. Renews until cancelled in your store account.</Muted>
+      {plans.length ? <Card><CardTitle icon="ribbon-outline">Membership</CardTitle><Muted>Includes KC, the Kally assistant and the dashboard. Renews until cancelled in your store account.</Muted>
         {plans.map((o) => <Button key={o.product_id} title={`${o.period === 'annual' ? 'Annual' : 'Monthly'} · ${o.store.priceString}`} kind="ghost" onPress={() => void purchase(o)} disabled={!!busy} />)}</Card> : null}
       <Button title="Restore purchases" kind="ghost" onPress={() => void doRestore()} /></>}
     <Section>History</Section>
-    {w.ledger.length === 0 ? <Muted>No activity yet.</Muted> : <Group>{w.ledger.map((l: any, i: number) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.delta > 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} title={REASON[l.reason] ?? l.reason} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.delta > 0 ? colors.green : colors.text, fontWeight: '800', fontSize: 16 }}>{l.delta > 0 ? `+${l.delta}` : l.delta}</Text>} /></View>)}</Group>}
+    {w.ledger.length === 0 ? <Empty icon="receipt-outline">No KC activity yet.</Empty> : <Group>{w.ledger.map((l: any, i: number) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.delta > 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} title={REASON[l.reason] ?? l.reason} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.delta > 0 ? colors.green : colors.text, fontWeight: '800', fontSize: 16 }}>{l.delta > 0 ? `+${l.delta}` : l.delta}</Text>} /></View>)}</Group>}
   </ScrollView></Screen>
 }

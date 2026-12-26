@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { get, post, day } from '../../lib/api'
 import { useSession } from '../../lib/session'
-import { Button, Chip, Divider, ErrorText, Group, Muted, Row, Screen, Section, colors } from '../../components/ui'
+import { Button, Chip, Divider, Empty, ErrorText, Group, Muted, Row, Screen, Section, colors } from '../../components/ui'
 
 export default function More() {
   const { user, signOut } = useSession()
@@ -25,7 +25,7 @@ export default function More() {
     <Group>{link('person-outline', 'Profile & security', '/profile')}<Divider />{link('document-text-outline', 'Contracts', '/contracts')}<Divider />{link('gift-outline', 'Referrals', '/referrals')}<Divider />{link('chatbubbles-outline', 'Support', '/support')}</Group>
     <Section action={unread ? 'Mark all read' : undefined} onAction={() => void markRead()}>{unread ? `Notifications · ${unread}` : 'Notifications'}</Section>
     <ErrorText>{err}</ErrorText>
-    {items.length === 0 ? <Muted>Nothing yet.</Muted> : <Group>{items.slice(0, 12).map((n, i) => <View key={n.id}>{i > 0 && <Divider />}<Row icon={n.read_at ? 'notifications-outline' : 'notifications'} title={n.title} sub={`${n.body} · ${day(n.created_at)}`} right={n.read_at ? <View /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red }} />} /></View>)}</Group>}
+    {items.length === 0 ? <Empty icon="notifications-off-outline">No notifications yet.</Empty> : <Group>{items.slice(0, 12).map((n, i) => <View key={n.id}>{i > 0 && <Divider />}<Row icon={n.read_at ? 'notifications-outline' : 'notifications'} title={n.title} sub={`${n.body} · ${day(n.created_at)}`} right={n.read_at ? <View /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red }} />} /></View>)}</Group>}
     <View style={{ height: 10 }} /><Button title="Sign out" kind="ghost" onPress={() => void signOut()} />
   </ScrollView></Screen>
 }

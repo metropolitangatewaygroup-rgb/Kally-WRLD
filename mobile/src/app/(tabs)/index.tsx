@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { get, day, money } from '../../lib/api'
 import { useSession } from '../../lib/session'
-import { Card, Center, Chip, Cover, ErrorText, Group, Divider, Hero, Label, Muted, Row, Screen, Section, Stat, colors } from '../../components/ui'
+import { Card, Center, Chip, Cover, Divider, Empty, ErrorText, Group, Hero, Label, Muted, Row, Screen, Section, Stat, colors } from '../../components/ui'
 
 const tone = (s: string) => (['live', 'approved', 'distributing'].includes(s) ? 'green' : ['needs_changes', 'rejected', 'takedown'].includes(s) ? 'red' : s === 'in_review' ? 'amber' : 'muted') as 'green' | 'red' | 'amber' | 'muted'
 const Action = ({ icon, label, to }: { icon: keyof typeof Ionicons.glyphMap; label: string; to: string }) => <Pressable onPress={() => router.push(to as never)} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, opacity: pressed ? 0.8 : 1 })}><Ionicons name={icon} size={22} color={colors.red} /><Text style={{ color: colors.text, fontSize: 12, fontWeight: '600' }}>{label}</Text></Pressable>
@@ -39,7 +39,7 @@ export default function Home() {
       </View>
       {!!data?.unread && <Pressable onPress={() => router.push('/(tabs)/more')}><Card tone="accent"><Chip text={`${data.unread} unread`} tone="amber" /><Muted>You have new notifications.</Muted></Card></Pressable>}
       <Section action={(data?.releases ?? []).length > 3 ? 'See all' : undefined} onAction={() => router.push('/(tabs)/releases')}>Recent releases</Section>
-      {(data?.releases ?? []).length === 0 ? <Card><Muted>Nothing here yet. Create your first release to get started.</Muted></Card> : <Group>{data!.releases.slice(0, 4).map((r, i) => <View key={r.id}>{i > 0 && <Divider />}<Row lead={<Cover uri={r.artwork_url} size={56} />} title={r.title} sub={`${String(r.type).toUpperCase()} · ${r.release_date ? day(r.release_date) : 'No date'}`} right={<Chip text={String(r.status).replace('_', ' ')} tone={tone(r.status)} />} onPress={() => router.push(`/release/${r.id}`)} /></View>)}</Group>}
+      {(data?.releases ?? []).length === 0 ? <Empty icon="disc-outline">Nothing here yet. Create your first release to get started.</Empty> : <Group>{data!.releases.slice(0, 4).map((r, i) => <View key={r.id}>{i > 0 && <Divider />}<Row lead={<Cover uri={r.artwork_url} size={56} />} title={r.title} sub={`${String(r.type).toUpperCase()} · ${r.release_date ? day(r.release_date) : 'No date'}`} right={<Chip text={String(r.status).replace('_', ' ')} tone={tone(r.status)} />} onPress={() => router.push(`/release/${r.id}`)} /></View>)}</Group>}
     </>}
   </ScrollView></Screen>
 }
