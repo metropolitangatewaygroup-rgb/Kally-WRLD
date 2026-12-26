@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { get, post, patch, put, del, day } from '../../lib/api'
 import { pick, uploadRelease } from '../../lib/upload'
 import { useSession } from '../../lib/session'
-import { Button, Card, Chip, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
+import { Button, Card, Center, Chip, Cover, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
 
 const RIGHTS_VERSION = 'release-rights-v1' // must equal lib/rights-consent.ts on the server
 const RIGHTS_TEXT = 'I confirm that I own or control the rights to this release, including the sound recording, compositions, artwork, and necessary contributor permissions, and that I authorize its distribution through the stores I select.'
@@ -27,7 +27,7 @@ export default function ReleaseScreen() {
   }, [id])
   useFocusEffect(useCallback(() => { void load() }, [load]))
   const run = async (key: string, fn: () => Promise<void>) => { setBusy(key); setErr(null); setNote(null); try { await fn() } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong.') } finally { setBusy(null) } }
-  if (!r) return <Screen><ErrorText>{err}</ErrorText><Muted>{err ? '' : 'Loading…'}</Muted></Screen>
+  if (!r) return <Screen><ErrorText>{err}</ErrorText>{err ? null : <Center />}</Screen>
   const editable = EDITABLE.includes(r.status), cost = r.tracks.length, short = cost > balance
 
   const saveDetails = () => run('details', async () => {
@@ -54,7 +54,7 @@ export default function ReleaseScreen() {
   const remove = () => Alert.alert('Delete draft?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void run('del', async () => { await del(`/api/releases/${id}`); router.back() }) }])
 
   return <Screen pad={false}><ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.red} />}>
-    <H1>{r.title}</H1><View style={{ flexDirection: 'row', gap: 8 }}><Chip text={String(r.status).replace('_', ' ')} tone={r.status === 'needs_changes' ? 'red' : r.status === 'live' ? 'green' : 'amber'} /><Chip text={String(r.type).toUpperCase()} /></View>
+    <View style={{ alignItems: 'center', marginBottom: 16 }}><Cover uri={r.artwork_url} size={220} radius={20} /><Text style={{ color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.6, marginTop: 16, textAlign: 'center' }}>{r.title}</Text><Muted>{(r.primary_artists ?? []).join(', ')}</Muted></View><View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}><Chip text={String(r.status).replace('_', ' ')} tone={r.status === 'needs_changes' ? 'red' : r.status === 'live' ? 'green' : 'amber'} /><Chip text={String(r.type).toUpperCase()} /></View>
     {r.staff_note ? <Card><Text style={{ color: colors.amber, fontWeight: '600' }}>Note from review</Text><Muted>{r.staff_note}</Muted></Card> : null}
     <ErrorText>{err}</ErrorText>{note ? <Muted>{note}</Muted> : null}
 

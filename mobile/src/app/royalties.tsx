@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { get, post, day, money } from '../lib/api'
-import { Button, Card, Chip, ErrorText, H1, Input, Muted, Screen, colors } from '../components/ui'
+import { Button, Card, Center, Chip, Divider, ErrorText, Group, H1, Hero, Input, Label, Muted, Row, Screen, Section, colors } from '../components/ui'
 
 const newKey = () => `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 export default function Royalties() {
@@ -28,11 +28,11 @@ export default function Royalties() {
     await post('/api/kc/convert', { kc: n, confirm: true, idempotency_key: convKey }); setKc(''); setConvKey(newKey()); setNote(`Converted ${n} KC.`); await load()
   })
   void per; void setPer
-  if (!s) return <Screen><ErrorText>{err}</ErrorText><Muted>{err ? '' : 'Loading…'}</Muted></Screen>
+  if (!s) return <Screen><ErrorText>{err}</ErrorText>{err ? null : <Center />}</Screen>
   return <Screen pad={false}><ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.red} />}>
-    <H1>Royalties</H1><ErrorText>{err}</ErrorText>{note ? <Muted>{note}</Muted> : null}
-    <Card><Muted>Available balance</Muted><Text style={{ color: colors.text, fontSize: 32, fontWeight: '700' }}>{money(s.balance_cents, 'USD')}</Text>
-      {s.fx_rate ? <Muted>≈ {money(s.ngn_kobo, 'NGN')} at ₦{s.fx_rate}/$ (as of {day(s.fx_effective_at)})</Muted> : <Muted>Payouts open once an exchange rate is set.</Muted>}</Card>
+    <ErrorText>{err}</ErrorText>{note ? <Muted>{note}</Muted> : null}
+    <Hero><Label>Available balance</Label><Text style={{ color: '#fff', fontSize: 46, fontWeight: '800', letterSpacing: -1 }}>{money(s.balance_cents, 'USD')}</Text>
+      {s.fx_rate ? <Muted>≈ {money(s.ngn_kobo, 'NGN')} at ₦{s.fx_rate}/$ · as of {day(s.fx_effective_at)}</Muted> : <Muted>Payouts open once an exchange rate is set.</Muted>}</Hero>
     <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Withdraw to bank</Text>
       {banks.filter((b) => b.verified).length === 0 ? <Muted>Add a bank account first.</Muted> : banks.filter((b) => b.verified).map((b) => <Button key={b.id} title={`${b.bank_name} ····${b.account_last4 ?? String(b.account_number ?? '').slice(-4)}${bankId === b.id ? '  ✓' : ''}`} kind="ghost" onPress={() => setBankId(b.id)} />)}
       <Button title="Manage bank accounts" kind="ghost" onPress={() => router.push('/bank')} />
@@ -41,9 +41,9 @@ export default function Royalties() {
     <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Convert royalties to KC</Text><Muted>Whole KC only, at the current rate. KC bought this way never expires.</Muted>
       <Input placeholder="KC to convert" value={kc} onChangeText={setKc} keyboardType="number-pad" />
       <Button title="Convert" onPress={() => void convert()} busy={busy === 'kc'} disabled={!kc} /></Card>
-    <Text style={{ color: colors.text, fontWeight: '600', marginVertical: 8 }}>Payouts</Text>
-    {payouts.length === 0 ? <Muted>No payouts yet.</Muted> : payouts.map((p) => <Card key={p.id}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: colors.text }}>{money(p.amount_cents, 'USD')}</Text><Chip text={p.status} tone={p.status === 'paid' ? 'green' : p.status === 'rejected' ? 'red' : 'amber'} /></View><Muted>{p.bank_name} ····{p.account_last4} · {day(p.created_at)}</Muted>{p.note ? <Muted>{p.note}</Muted> : null}</Card>)}
-    <Text style={{ color: colors.text, fontWeight: '600', marginVertical: 8 }}>Recent activity</Text>
-    {ledger.length === 0 ? <Muted>No royalty activity yet.</Muted> : ledger.map((l) => <View key={l.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomColor: colors.line, borderBottomWidth: 1 }}><View style={{ flex: 1, paddingRight: 8 }}><Text style={{ color: colors.text }}>{l.kind}{l.store ? ` · ${l.store}` : ''}</Text><Muted>{day(l.created_at)}{l.memo ? ` · ${l.memo}` : ''}</Muted></View><Text style={{ color: l.amount_cents >= 0 ? colors.green : colors.text }}>{money(l.amount_cents, 'USD')}</Text></View>)}
+    <Section>Payouts</Section>
+    {payouts.length === 0 ? <Muted>No payouts yet.</Muted> : <Group>{payouts.map((p, i) => <View key={p.id}>{i > 0 && <Divider />}<Row icon="arrow-up-circle-outline" title={money(p.amount_cents, 'USD')} sub={`${p.bank_name} ····${p.account_last4} · ${day(p.created_at)}${p.note ? ` · ${p.note}` : ''}`} right={<Chip text={p.status} tone={p.status === 'paid' ? 'green' : p.status === 'rejected' ? 'red' : 'amber'} />} /></View>)}</Group>}
+    <Section>Recent activity</Section>
+    {ledger.length === 0 ? <Muted>No royalty activity yet.</Muted> : <Group>{ledger.map((l, i) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.amount_cents >= 0 ? 'musical-notes-outline' : 'remove-circle-outline'} title={`${l.kind}${l.store ? ` · ${l.store}` : ''}`} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.amount_cents >= 0 ? colors.green : colors.text, fontWeight: '800' }}>{money(l.amount_cents, 'USD')}</Text>} /></View>)}</Group>}
   </ScrollView></Screen>
 }

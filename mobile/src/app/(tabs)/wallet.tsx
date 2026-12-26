@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import { get, day } from '../../lib/api'
 import { iapLogin, loadOffers, buy, restore, type Offer } from '../../lib/iap'
 import { useSession } from '../../lib/session'
-import { Button, Card, ErrorText, H1, Muted, Screen, colors } from '../../components/ui'
+import { Center, Button, Card, Chip, Divider, ErrorText, Group, Hero, Label, Muted, Row, Screen, Section, colors } from '../../components/ui'
 
 const REASON: Record<string, string> = { purchase: 'Bought KC', membership_grant: 'Membership KC', spend: 'Release submitted', refund: 'Refund', royalty_conversion: 'Royalties converted', promo: 'Added by Kally', adjustment: 'Adjustment', expiry: 'Expired' }
 
@@ -25,14 +25,13 @@ export default function Wallet() {
   }
   const doRestore = async () => { try { await restore(); Alert.alert('Restore requested', 'Pull down to refresh your wallet in a minute.') } catch (e) { setErr(e instanceof Error ? e.message : 'Restore failed.') } }
   const packs = offers.filter((o) => o.kind === 'kc_pack').sort((a, b) => (a.kc_qty ?? 0) - (b.kc_qty ?? 0)), plans = offers.filter((o) => o.kind === 'membership')
-  if (!w) return <Screen><ErrorText>{err}</ErrorText><Muted>{err ? '' : 'Loading…'}</Muted></Screen>
+  if (!w) return <Screen><ErrorText>{err}</ErrorText>{err ? null : <Center />}</Screen>
   return <Screen pad={false}><ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.red} />}>
-    <H1>KC wallet</H1><Muted>1 KC pays for one track.</Muted>
-    <Text style={{ height: 12 }} /><ErrorText>{err}</ErrorText>
-    <Card><Muted>Balance</Muted><Text style={{ color: colors.text, fontSize: 34, fontWeight: '700' }}>{w.balance} KC</Text>
-      {w.lots.map((l: any) => <Muted key={l.id}>{l.remaining} KC · {l.source === 'membership' ? 'membership' : l.source} · {l.expires_at ? `expires ${day(l.expires_at)}` : 'never expires'}</Muted>)}</Card>
-    <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Membership</Text>
-      <Muted>{w.membership ? `Active ${w.membership.period} plan until ${day(w.membership.expires_at)}. Assistant and dashboard unlocked.` : 'No active membership.'}</Muted></Card>
+    <Hero><Label>KC balance</Label><Text style={{ color: '#fff', fontSize: 52, fontWeight: '800', letterSpacing: -1.5 }}>{w.balance}<Text style={{ fontSize: 20, fontWeight: '600' }}> KC</Text></Text>
+      <Muted>1 KC pays for one track.</Muted>
+      <View style={{ marginTop: 10 }}>{w.membership ? <Chip text={`${w.membership.period} member · until ${day(w.membership.expires_at)}`} tone="green" /> : <Chip text="No membership" />}</View></Hero>
+    <ErrorText>{err}</ErrorText>
+    {w.lots.length ? <><Section>Your KC</Section><Group>{w.lots.map((l: any, i: number) => <View key={l.id}>{i > 0 && <Divider />}<Row icon="layers-outline" title={`${l.remaining} KC`} sub={`${l.source === 'membership' ? 'Membership' : l.source === 'purchase' ? 'Purchased' : l.source} · ${l.expires_at ? `expires ${day(l.expires_at)}` : 'never expires'}`} /></View>)}</Group></> : null}
     {note ? <Muted>{note}</Muted> : null}
     {packs.length + plans.length === 0 ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Add KC</Text><Muted>Purchases are not available in the app yet.</Muted></Card> : <>
       {packs.length ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Add KC</Text>
@@ -40,7 +39,7 @@ export default function Wallet() {
       {plans.length ? <Card><Text style={{ color: colors.text, fontWeight: '600' }}>Membership</Text><Muted>Includes KC, the Kally assistant and the dashboard. Renews until cancelled in your store account.</Muted>
         {plans.map((o) => <Button key={o.product_id} title={`${o.period === 'annual' ? 'Annual' : 'Monthly'} · ${o.store.priceString}`} kind="ghost" onPress={() => void purchase(o)} disabled={!!busy} />)}</Card> : null}
       <Button title="Restore purchases" kind="ghost" onPress={() => void doRestore()} /></>}
-    <Text style={{ color: colors.text, fontWeight: '600', marginBottom: 8 }}>History</Text>
-    {w.ledger.length === 0 ? <Muted>No activity yet.</Muted> : w.ledger.map((l: any) => <View key={l.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomColor: colors.line, borderBottomWidth: 1 }}><View style={{ flex: 1, paddingRight: 8 }}><Text style={{ color: colors.text }}>{REASON[l.reason] ?? l.reason}</Text><Muted>{day(l.created_at)}{l.memo ? ` · ${l.memo}` : ''}</Muted></View><Text style={{ color: l.delta > 0 ? colors.green : colors.text, fontWeight: '600' }}>{l.delta > 0 ? `+${l.delta}` : l.delta}</Text></View>)}
+    <Section>History</Section>
+    {w.ledger.length === 0 ? <Muted>No activity yet.</Muted> : <Group>{w.ledger.map((l: any, i: number) => <View key={l.id}>{i > 0 && <Divider />}<Row icon={l.delta > 0 ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} title={REASON[l.reason] ?? l.reason} sub={`${day(l.created_at)}${l.memo ? ` · ${l.memo}` : ''}`} right={<Text style={{ color: l.delta > 0 ? colors.green : colors.text, fontWeight: '800', fontSize: 16 }}>{l.delta > 0 ? `+${l.delta}` : l.delta}</Text>} /></View>)}</Group>}
   </ScrollView></Screen>
 }

@@ -3,7 +3,7 @@ import { ScrollView, Text } from 'react-native'
 import { Link } from 'expo-router'
 import { post } from '../../lib/api'
 import { useSession } from '../../lib/session'
-import { Button, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
+import { AuthHero, Button, ErrorText, H1, Input, Muted, Screen, colors } from '../../components/ui'
 
 export default function Signup() {
   const { refresh } = useSession()
@@ -13,7 +13,7 @@ export default function Signup() {
   const start = () => run(async () => { await post('/api/auth/signup', { ...f, email: f.email.trim().toLowerCase(), username: f.username.trim(), invite_code: f.invite_code.trim().toUpperCase() }); setSent(true) })
   const verify = () => run(async () => { await post('/api/auth/verify-email', { email: f.email.trim().toLowerCase(), code: code.trim() }); await refresh() })
   return <Screen><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
-    <H1>{sent ? 'Check your email' : 'Create your account'}</H1>
+    <AuthHero /> <H1>{sent ? 'Check your email' : 'Create your account'}</H1>
     <Muted>{sent ? `We sent a code to ${f.email.trim()}.` : 'Kally is invite-only for now. Enter the invite code you were given.'}</Muted>
     <Text style={{ height: 16 }} />
     {!sent ? <>
