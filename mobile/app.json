@@ -16,7 +16,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#101113",
+        "backgroundColor": "#0a0a0b",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,9 +40,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 170,
           "resizeMode": "contain",
-          "backgroundColor": "#101113",
+          "backgroundColor": "#0a0a0b",
           "dark": {
-            "backgroundColor": "#101113",
+            "backgroundColor": "#0a0a0b",
             "image": "./assets/splash-icon.png"
           }
         }
@@ -59,7 +59,7 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "backgroundColor": "#101113",
+    "backgroundColor": "#0a0a0b",
     "owner": "lilcky-studio-limited"
   }
 }
