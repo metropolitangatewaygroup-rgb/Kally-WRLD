@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="manilla-gradient" x1="18" y1="100" x2="110" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B517D1"/>
+      <stop offset=".48" stop-color="#F02B9B"/>
+      <stop offset="1" stop-color="#FF7A00"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 101V25l43 39V43l49-41v101L84 78V62L61 42v38L18 42" stroke="url(#manilla-gradient)" stroke-width="10" stroke-linejoin="miter"/>
+  <path d="M18 25l43 39M61 80V42l23 20v16l26 25V2L61 43" stroke="url(#manilla-gradient)" stroke-width="10" stroke-linejoin="miter"/>
+</svg>
